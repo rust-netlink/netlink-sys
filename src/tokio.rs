@@ -25,7 +25,7 @@ impl AsyncSocket for TokioSocket {
         self.0.get_ref()
     }
 
-    fn new(protocol: isize) -> io::Result<Self> {
+    fn new(protocol: i32) -> io::Result<Self> {
         // `AsyncFd::register` panics when called outside a Tokio runtime.
         // `new` returns a `Result`, so report that as an error instead.
         tokio::runtime::Handle::try_current().map_err(io::Error::other)?;
@@ -142,9 +142,9 @@ mod tests {
     use super::*;
 
     #[cfg(not(target_os = "freebsd"))]
-    const NETLINK_ROUTE: isize = libc::NETLINK_ROUTE as isize;
+    const NETLINK_ROUTE: i32 = libc::NETLINK_ROUTE;
     #[cfg(target_os = "freebsd")]
-    const NETLINK_ROUTE: isize = 0;
+    const NETLINK_ROUTE: i32 = 0;
 
     #[test]
     fn new_outside_runtime_returns_error() {

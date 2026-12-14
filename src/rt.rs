@@ -75,7 +75,7 @@ impl AsyncSocket for AsyncRtSocket {
         self.0.get_ref()
     }
 
-    fn new(protocol: isize) -> io::Result<Self> {
+    fn new(protocol: i32) -> io::Result<Self> {
         let socket = Socket::new(protocol)?;
         Ok(Self(Async::new(socket)?))
     }
@@ -137,7 +137,7 @@ mod tests {
     use netlink_packet_route::{RouteNetlinkMessage, link::LinkMessage};
 
     async fn dump_links() -> Option<LinkMessage> {
-        let socket = AsyncRtSocket::new(NETLINK_ROUTE as isize)
+        let socket = AsyncRtSocket::new(NETLINK_ROUTE)
             .expect("failed to create AsyncRtSocket");
 
         let local_addr = socket
