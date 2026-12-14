@@ -13,8 +13,9 @@ use log::trace;
 use crate::{AsyncSocket, Socket, SocketAddr};
 
 /// An I/O object representing a Netlink socket. Any runtime that
-/// drives the `async-io` reactor can be used; `compio`, `glommio` &
-/// `monoio` are currently tested.
+/// drives the `async-io` reactor can be used; `smol` and `monoio` are
+/// currently tested. The `compio` and `glommio` tests are disabled until
+/// the MSRV is raised.
 pub struct AsyncRtSocket(Async<Socket>);
 
 impl AsRawFd for AsyncRtSocket {
@@ -231,22 +232,28 @@ mod tests {
         assert!(smol::block_on(dump_links()).is_some());
     }
 
-    #[compio::test]
-    async fn test_compio() {
-        assert!(dump_links().await.is_some());
-    }
+    // TODO: Restore once the MSRV is raised to 1.88+ because
+    // `compio-macros` requires Rust 1.88.
+    //
+    // #[compio::test]
+    // async fn test_compio() {
+    //     assert!(dump_links().await.is_some());
+    // }
 
-    #[test]
-    fn test_glommio() {
-        let ex = glommio_ng::LocalExecutorBuilder::new(
-            glommio_ng::Placement::Fixed(0),
-        )
-        .make()
-        .unwrap();
-        ex.run(async move {
-            assert!(dump_links().await.is_some());
-        });
-    }
+    // TODO: Restore once the MSRV is raised to 1.92+ because
+    // `glommio-ng` requires Rust 1.92.
+    //
+    // #[test]
+    // fn test_glommio() {
+    //     let ex = glommio_ng::LocalExecutorBuilder::new(
+    //         glommio_ng::Placement::Fixed(0),
+    //     )
+    //     .make()
+    //     .unwrap();
+    //     ex.run(async move {
+    //         assert!(dump_links().await.is_some());
+    //     });
+    // }
 
     #[monoio::test]
     async fn test_monoio() {
