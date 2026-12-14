@@ -8,7 +8,7 @@ license = "MIT"
 readme = "README.md"
 repository = "https://github.com/rust-netlink/netlink-sys"
 description = "netlink sockets, with optional integration with tokio"
-rust-version = "1.95"
+rust-version = "1.85"
 
 [package.metadata.docs.rs]
 all-features = true
@@ -51,8 +51,10 @@ default-features = false
 features = ["net", "macros", "rt-multi-thread"]
 
 [target.'cfg(target_os = "linux")'.dev-dependencies]
-compio = { version = "0.19.2", features = ["macros"] }
-glommio-ng = "0.12.0"
+# TODO: Restore once the MSRV is raised to 1.88+.
+# compio = { version = "0.19.2", features = ["macros"] }
+# TODO: Restore once the MSRV is raised to 1.92+.
+# glommio-ng = "0.12.0"
 monoio = "0.2.4"
 netlink-packet-audit = "0.7.0"
 netlink-packet-core = "0.9.0"

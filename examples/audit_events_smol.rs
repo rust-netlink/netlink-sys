@@ -15,8 +15,9 @@
 //
 // This example uses `AsyncRtSocket` (backed by `async-io`) with the
 // smol runtime. Any runtime that drives the `async-io` reactor can be
-// used; `compio`, `glommio` & `monoio` are currently tested. See
-// `src/rt.rs` for details.
+// used; `smol` and `monoio` are currently tested. The `compio` and
+// `glommio` tests are disabled until the MSRV is raised. See `src/rt.rs`
+// for details.
 
 use std::process;
 
