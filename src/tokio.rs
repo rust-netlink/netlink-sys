@@ -14,6 +14,8 @@ use crate::{AsyncSocket, Socket, SocketAddr};
 /// An I/O object representing a Netlink socket.
 pub struct TokioSocket(AsyncFd<Socket>);
 
+impl crate::sealed::Sealed for TokioSocket {}
+
 impl AsRawFd for TokioSocket {
     fn as_raw_fd(&self) -> RawFd {
         self.0.get_ref().as_raw_fd()

@@ -16,6 +16,11 @@
 
 #![deny(missing_docs)]
 
+mod sealed {
+    /// Prevent implementations of `AsyncSocket` outside this crate.
+    pub trait Sealed {}
+}
+
 mod socket;
 pub use self::socket::Socket;
 
@@ -25,7 +30,7 @@ pub use self::addr::SocketAddr;
 mod async_socket;
 pub use self::async_socket::AsyncSocket;
 
-pub mod async_socket_ext;
+mod async_socket_ext;
 pub use self::async_socket_ext::AsyncSocketExt;
 
 #[cfg(feature = "tokio_socket")]

@@ -17,9 +17,13 @@ use crate::{AsyncSocket, SocketAddr};
 /// Support trait for [`AsyncSocket`]
 ///
 /// Provides awaitable variants of the poll functions from [`AsyncSocket`].
+#[allow(clippy::needless_lifetimes)]
 pub trait AsyncSocketExt: AsyncSocket {
     /// `async fn send(&self, buf: &[u8]) -> io::Result<usize>`
-    fn send<'a, 'b>(&'a self, buf: &'b [u8]) -> PollSend<'a, 'b, Self> {
+    fn send<'a, 'b>(
+        &'a self,
+        buf: &'b [u8],
+    ) -> impl Future<Output = io::Result<usize>> {
         PollSend { socket: self, buf }
     }
 
@@ -29,7 +33,7 @@ pub trait AsyncSocketExt: AsyncSocket {
         &'a self,
         buf: &'b [u8],
         addr: &'b SocketAddr,
-    ) -> PollSendTo<'a, 'b, Self> {
+    ) -> impl Future<Output = io::Result<usize>> {
         PollSendTo {
             socket: self,
             buf,
@@ -38,7 +42,10 @@ pub trait AsyncSocketExt: AsyncSocket {
     }
 
     /// `async fn recv(&self, buf: &mut [u8]) -> io::Result<usize>`
-    fn recv<'a, 'b>(&'a self, buf: &'b mut [u8]) -> PollRecv<'a, 'b, Self> {
+    fn recv<'a, 'b>(
+        &'a self,
+        buf: &'b mut [u8],
+    ) -> impl Future<Output = io::Result<usize>> {
         PollRecv { socket: self, buf }
     }
 
@@ -47,12 +54,14 @@ pub trait AsyncSocketExt: AsyncSocket {
     fn recv_from<'a, 'b>(
         &'a self,
         buf: &'b mut [u8],
-    ) -> PollRecvFrom<'a, 'b, Self> {
+    ) -> impl Future<Output = io::Result<(usize, SocketAddr)>> {
         PollRecvFrom { socket: self, buf }
     }
 
     /// `async fn recv_from_full(&self) -> io::Result<(Vec<u8>, SocketAddr)>`
-    fn recv_from_full(&self) -> PollRecvFromFull<'_, Self> {
+    fn recv_from_full(
+        &self,
+    ) -> impl Future<Output = io::Result<(Vec<u8>, SocketAddr)>> {
         PollRecvFromFull { socket: self }
     }
 }
@@ -60,7 +69,7 @@ pub trait AsyncSocketExt: AsyncSocket {
 impl<S: AsyncSocket> AsyncSocketExt for S {}
 
 /// Future returned by [`AsyncSocketExt::send`].
-pub struct PollSend<'a, 'b, S> {
+struct PollSend<'a, 'b, S> {
     socket: &'a S,
     buf: &'b [u8],
 }
@@ -78,7 +87,7 @@ where
 }
 
 /// Future returned by [`AsyncSocketExt::send_to`].
-pub struct PollSendTo<'a, 'b, S> {
+struct PollSendTo<'a, 'b, S> {
     socket: &'a S,
     buf: &'b [u8],
     addr: &'b SocketAddr,
@@ -97,7 +106,7 @@ where
 }
 
 /// Future returned by [`AsyncSocketExt::recv`].
-pub struct PollRecv<'a, 'b, S> {
+struct PollRecv<'a, 'b, S> {
     socket: &'a S,
     buf: &'b mut [u8],
 }
@@ -115,7 +124,7 @@ where
 }
 
 /// Future returned by [`AsyncSocketExt::recv_from`].
-pub struct PollRecvFrom<'a, 'b, S> {
+struct PollRecvFrom<'a, 'b, S> {
     socket: &'a S,
     buf: &'b mut [u8],
 }
@@ -133,7 +142,7 @@ where
 }
 
 /// Future returned by [`AsyncSocketExt::recv_from_full`].
-pub struct PollRecvFromFull<'a, S> {
+struct PollRecvFromFull<'a, S> {
     socket: &'a S,
 }
 
