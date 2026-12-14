@@ -17,22 +17,18 @@ use crate::{AsyncSocket, SocketAddr};
 /// Support trait for [`AsyncSocket`]
 ///
 /// Provides awaitable variants of the poll functions from [`AsyncSocket`].
-#[allow(clippy::needless_lifetimes)]
 pub trait AsyncSocketExt: AsyncSocket {
     /// `async fn send(&self, buf: &[u8]) -> io::Result<usize>`
-    fn send<'a, 'b>(
-        &'a self,
-        buf: &'b [u8],
-    ) -> impl Future<Output = io::Result<usize>> {
+    fn send(&self, buf: &[u8]) -> impl Future<Output = io::Result<usize>> {
         PollSend { socket: self, buf }
     }
 
     /// `async fn send_to(&self, buf: &[u8], addr: &SocketAddr) ->
     /// io::Result<usize>`
-    fn send_to<'a, 'b>(
-        &'a self,
-        buf: &'b [u8],
-        addr: &'b SocketAddr,
+    fn send_to(
+        &self,
+        buf: &[u8],
+        addr: &SocketAddr,
     ) -> impl Future<Output = io::Result<usize>> {
         PollSendTo {
             socket: self,
@@ -42,18 +38,15 @@ pub trait AsyncSocketExt: AsyncSocket {
     }
 
     /// `async fn recv(&self, buf: &mut [u8]) -> io::Result<usize>`
-    fn recv<'a, 'b>(
-        &'a self,
-        buf: &'b mut [u8],
-    ) -> impl Future<Output = io::Result<usize>> {
+    fn recv(&self, buf: &mut [u8]) -> impl Future<Output = io::Result<usize>> {
         PollRecv { socket: self, buf }
     }
 
     /// `async fn recv_from(&self, buf: &mut [u8]) -> io::Result<(usize,
     /// SocketAddr)>`
-    fn recv_from<'a, 'b>(
-        &'a self,
-        buf: &'b mut [u8],
+    fn recv_from(
+        &self,
+        buf: &mut [u8],
     ) -> impl Future<Output = io::Result<(usize, SocketAddr)>> {
         PollRecvFrom { socket: self, buf }
     }
@@ -87,13 +80,13 @@ where
 }
 
 /// Future returned by [`AsyncSocketExt::send_to`].
-struct PollSendTo<'a, 'b, S> {
+struct PollSendTo<'a, 'b, 'c, S> {
     socket: &'a S,
     buf: &'b [u8],
-    addr: &'b SocketAddr,
+    addr: &'c SocketAddr,
 }
 
-impl<S> Future for PollSendTo<'_, '_, S>
+impl<S> Future for PollSendTo<'_, '_, '_, S>
 where
     S: AsyncSocket,
 {
