@@ -9,11 +9,17 @@ use crate::{Socket, SocketAddr};
 
 /// Trait to support different async backends
 pub trait AsyncSocket: Sized + Unpin {
-    /// Access underyling [`Socket`]
+    /// Access underlying [`Socket`]
     fn socket_ref(&self) -> &Socket;
 
+    /// Wrap an existing netlink [`Socket`] and register it with the async
+    /// backend.
+    fn from_socket(socket: Socket) -> io::Result<Self>;
+
     /// Wrapper for [`Socket::new`]
-    fn new(protocol: i32) -> io::Result<Self>;
+    fn new(protocol: i32) -> io::Result<Self> {
+        Self::from_socket(Socket::new(protocol)?)
+    }
 
     /// Polling wrapper for [`Socket::send`]
     fn poll_send(

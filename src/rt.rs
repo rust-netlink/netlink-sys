@@ -75,8 +75,7 @@ impl AsyncSocket for AsyncRtSocket {
         self.0.get_ref()
     }
 
-    fn new(protocol: i32) -> io::Result<Self> {
-        let socket = Socket::new(protocol)?;
+    fn from_socket(socket: Socket) -> io::Result<Self> {
         Ok(Self(Async::new(socket)?))
     }
 
@@ -219,6 +218,12 @@ mod tests {
             .find(|link| link.header.index == 1)
             .expect("Expect loopback link with index 1");
         Some(lo)
+    }
+
+    #[test]
+    fn from_socket_wraps_existing_socket() {
+        let socket = crate::Socket::new(NETLINK_ROUTE).unwrap();
+        AsyncRtSocket::from_socket(socket).unwrap();
     }
 
     #[test]
