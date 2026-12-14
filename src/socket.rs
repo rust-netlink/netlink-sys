@@ -92,6 +92,18 @@ impl AsFd for Socket {
     }
 }
 
+impl From<OwnedFd> for Socket {
+    fn from(fd: OwnedFd) -> Self {
+        Self(fd)
+    }
+}
+
+impl From<Socket> for OwnedFd {
+    fn from(socket: Socket) -> Self {
+        socket.0
+    }
+}
+
 impl IntoRawFd for Socket {
     /// Consumes the `Socket` and returns its raw file descriptor.
     ///
@@ -844,6 +856,14 @@ mod test {
         assert_eq!(len, 4);
         assert_eq!(&buf[..len], &[1, 2, 3, 4]);
         assert_eq!(from, sender_addr);
+    }
+
+    #[test]
+    fn owned_fd_round_trip() {
+        let socket = Socket::new(NETLINK_ROUTE).unwrap();
+        let fd = OwnedFd::from(socket);
+        let socket = Socket::from(fd);
+        socket.bind_auto().unwrap();
     }
 
     #[test]
