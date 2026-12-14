@@ -296,7 +296,7 @@ impl Socket {
     pub fn recv_from(
         &self,
         buf: &mut [u8],
-        flags: libc::c_int,
+        flags: i32,
     ) -> Result<(usize, SocketAddr)> {
         self.recv_from_raw(buf.as_mut_ptr(), buf.len(), flags)
     }
@@ -308,7 +308,7 @@ impl Socket {
         &self,
         buf: *mut u8,
         buf_len: usize,
-        flags: libc::c_int,
+        flags: i32,
     ) -> Result<(usize, SocketAddr)> {
         // SAFETY: `sockaddr_nl` is a plain C struct made only of integers, so
         // an all-zero bit pattern is a valid value. `recvfrom` fills it in.
@@ -349,7 +349,7 @@ impl Socket {
     /// is used it can exceed `buf.len()` even though no more than `buf.len()`
     /// bytes were copied. If the syscall is interrupted by a signal, it is
     /// retried.
-    pub fn recv(&self, buf: &mut [u8], flags: libc::c_int) -> Result<usize> {
+    pub fn recv(&self, buf: &mut [u8], flags: i32) -> Result<usize> {
         let buf_ptr = buf.as_mut_ptr() as *mut libc::c_void;
         let buf_len = buf.len() as libc::size_t;
 
@@ -402,7 +402,7 @@ impl Socket {
         &self,
         buf: &[u8],
         addr: &SocketAddr,
-        flags: libc::c_int,
+        flags: i32,
     ) -> Result<usize> {
         let (addr_ptr, addr_len) = addr.as_raw();
         let buf_ptr = buf.as_ptr() as *const libc::c_void;
@@ -429,7 +429,7 @@ impl Socket {
     /// remote peer the socket is connected to. See also [`Socket::connect`]
     /// and [`Socket::send_to`]. If the syscall is interrupted by a signal, it
     /// is retried.
-    pub fn send(&self, buf: &[u8], flags: libc::c_int) -> Result<usize> {
+    pub fn send(&self, buf: &[u8], flags: i32) -> Result<usize> {
         let buf_ptr = buf.as_ptr() as *const libc::c_void;
         let buf_len = buf.len() as libc::size_t;
 
