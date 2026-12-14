@@ -37,9 +37,9 @@ version = "2"
 
 [features]
 default = []
-mio_socket = ["mio"]
-tokio_socket = ["tokio", "dep:log"]
-rt_socket = ["async-io", "dep:log"]
+mio_socket = ["dep:mio"]
+tokio_socket = ["dep:tokio", "dep:log"]
+rt_socket = ["dep:async-io", "dep:log"]
 
 [dev-dependencies]
 smol = "2.0.2"
