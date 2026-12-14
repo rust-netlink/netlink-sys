@@ -74,23 +74,23 @@ const _: () = {
 ///
 /// let socket = Socket::new(libc::NETLINK_ROUTE).unwrap();
 /// // The first parameter is the port number. By setting it to 0 we ask the kernel to pick a port for us
-/// let mut addr = SocketAddr::new(0, 0);
+/// let addr = SocketAddr::new(0, 0);
 /// socket.bind(&addr).unwrap();
 /// // Retrieve the socket address
-/// socket.get_address(&mut addr).unwrap();
+/// let addr = socket.local_addr().unwrap();
 /// // the socket port number should be equal to the process ID, but there is no guarantee
 /// println!("socket port number = {}, process ID = {}", addr.port_number(), process::id());
 ///
 /// let socket2 = Socket::new(libc::NETLINK_ROUTE).unwrap();
-/// let mut addr2 = SocketAddr::new(0, 0);
+/// let addr2 = SocketAddr::new(0, 0);
 /// socket2.bind(&addr2).unwrap();
-/// socket2.get_address(&mut addr2).unwrap();
+/// let addr2 = socket2.local_addr().unwrap();
 /// // the unicast address picked by the kernel for the second socket should be different
 /// assert!(addr.port_number() != addr2.port_number());
 /// ```
 ///
 /// Note that it's a little tedious to create a socket address, call `bind` and
-/// then retrive the address with [`Socket::get_address`][get_addr]. To avoid
+/// then retrieve the address with [`Socket::local_addr`][local_addr]. To avoid
 /// this boilerplate you can use [`Socket::bind_auto`][bind_auto]:
 ///
 /// ```rust
@@ -111,21 +111,21 @@ const _: () = {
 ///
 /// let socket = Socket::new(libc::NETLINK_ROUTE).unwrap();
 /// // set the socket port number to 2
-/// let mut addr = SocketAddr::new(2, 0);
+/// let addr = SocketAddr::new(2, 0);
 /// socket.bind(&addr).unwrap();
 /// // Retrieve the socket address
-/// socket.get_address(&mut addr).unwrap();
+/// let addr = socket.local_addr().unwrap();
 /// assert_eq!(2, addr.port_number());
 ///
 /// // Creating a second socket with the same port number fails
 /// let socket2 = Socket::new(libc::NETLINK_ROUTE).unwrap();
-/// let mut addr2 = SocketAddr::new(2, 0);
+/// let addr2 = SocketAddr::new(2, 0);
 /// socket2.bind(&addr2).unwrap_err();
 /// ```
 ///
 /// [bind]: crate::Socket::bind
 /// [bind_auto]: crate::Socket::bind_auto
-/// [get_addr]: crate::Socket::get_address
+/// [local_addr]: crate::Socket::local_addr
 #[derive(Copy, Clone)]
 pub struct SocketAddr(pub(crate) sockaddr_nl);
 

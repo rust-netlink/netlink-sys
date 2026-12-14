@@ -152,14 +152,13 @@ impl Socket {
     /// Bind the socket to an address assigned by the kernel, and return that
     /// address.
     pub fn bind_auto(&self) -> Result<SocketAddr> {
-        let mut addr = SocketAddr::new(0, 0);
-        self.bind(&addr)?;
-        self.get_address(&mut addr)?;
-        Ok(addr)
+        self.bind(&SocketAddr::new(0, 0))?;
+        self.local_addr()
     }
 
-    /// Get the socket address
-    pub fn get_address(&self, addr: &mut SocketAddr) -> Result<()> {
+    /// Get the local socket address.
+    pub fn local_addr(&self) -> Result<SocketAddr> {
+        let mut addr = SocketAddr::new(0, 0);
         let (addr_ptr, mut addr_len) = addr.as_raw_mut();
         let addr_len_copy = addr_len;
         let addr_len_ptr = &mut addr_len as *mut libc::socklen_t;
@@ -173,7 +172,7 @@ impl Socket {
             return Err(Error::last_os_error());
         }
         validate_len(addr_len as usize, addr_len_copy as usize, "getsockname")?;
-        Ok(())
+        Ok(addr)
     }
 
     // when building with --features rt_socket we don't need this
