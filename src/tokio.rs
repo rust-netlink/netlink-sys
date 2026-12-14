@@ -25,11 +25,11 @@ impl AsyncSocket for TokioSocket {
         self.0.get_ref()
     }
 
-    fn new(protocol: i32) -> io::Result<Self> {
+    fn from_socket(socket: Socket) -> io::Result<Self> {
         // `AsyncFd::register` panics when called outside a Tokio runtime.
-        // `new` returns a `Result`, so report that as an error instead.
+        // `from_socket` returns a `Result`, so report that as an error
+        // instead.
         tokio::runtime::Handle::try_current().map_err(io::Error::other)?;
-        let socket = Socket::new(protocol)?;
         socket.set_nonblocking(true)?;
         // SAFETY: `socket` owns a valid open netlink fd and keeps it open and
         // unchanged for the lifetime of the `AsyncFd`.
@@ -158,5 +158,21 @@ mod tests {
     #[tokio::test]
     async fn new_inside_runtime_succeeds() {
         TokioSocket::new(NETLINK_ROUTE).unwrap();
+    }
+
+    #[test]
+    fn from_socket_outside_runtime_returns_error() {
+        let socket = Socket::new(NETLINK_ROUTE).unwrap();
+        let err = match TokioSocket::from_socket(socket) {
+            Ok(_) => panic!("expected an error outside a Tokio runtime"),
+            Err(err) => err,
+        };
+        assert_eq!(err.kind(), io::ErrorKind::Other);
+    }
+
+    #[tokio::test]
+    async fn from_socket_inside_runtime_succeeds() {
+        let socket = Socket::new(NETLINK_ROUTE).unwrap();
+        TokioSocket::from_socket(socket).unwrap();
     }
 }
