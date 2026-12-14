@@ -236,7 +236,6 @@ impl Socket {
     /// }
     /// # }
     /// ```
-    #[cfg(not(target_os = "freebsd"))]
     pub fn connect(&self, remote_addr: &SocketAddr) -> Result<()> {
         let (addr, addr_len) = remote_addr.as_raw();
         // SAFETY: `addr` points to a live `sockaddr_nl` inside `remote_addr`
@@ -249,6 +248,14 @@ impl Socket {
             // EINPROGRESS, even for non-blocking sockets. Accept it anyway as
             // success to honour the generic non-blocking connect contract.
             if err.raw_os_error() == Some(libc::EINPROGRESS) {
+                return Ok(());
+            }
+            // FreeBSD netlink sockets are marked connected when they are
+            // created, so `connect` returns EISCONN before the protocol
+            // connect handler runs. Treat that as success: the socket is
+            // already connected to the kernel.
+            #[cfg(target_os = "freebsd")]
+            if err.raw_os_error() == Some(libc::EISCONN) {
                 return Ok(());
             }
             return Err(err);
@@ -742,8 +749,6 @@ mod test {
     const NETLINK_ROUTE: i32 = 0;
     #[cfg(not(target_os = "freebsd"))]
     const NETLINK_USERSOCK: i32 = libc::NETLINK_USERSOCK;
-    #[cfg(target_os = "freebsd")]
-    const NETLINK_USERSOCK: i32 = 2;
 
     fn set_errno(errno: libc::c_int) {
         #[cfg(target_os = "linux")]
@@ -765,14 +770,12 @@ mod test {
         Socket::new(NETLINK_ROUTE).unwrap();
     }
 
-    #[cfg(not(target_os = "freebsd"))]
     #[test]
     fn connect() {
         let sock = Socket::new(NETLINK_ROUTE).unwrap();
         sock.connect(&SocketAddr::new(0, 0)).unwrap();
     }
 
-    #[cfg(not(target_os = "freebsd"))]
     #[test]
     fn connect_nonblocking() {
         let sock = Socket::new(NETLINK_ROUTE).unwrap();
@@ -826,6 +829,7 @@ mod test {
         assert!(addr.port_number() != 0);
     }
 
+    #[cfg(not(target_os = "freebsd"))]
     #[test]
     fn recv_from_reports_sender_address() {
         let sender = Socket::new(NETLINK_USERSOCK).unwrap();

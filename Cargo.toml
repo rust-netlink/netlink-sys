@@ -42,12 +42,6 @@ tokio_socket = ["tokio", "dep:log"]
 rt_socket = ["async-io", "dep:log"]
 
 [dev-dependencies]
-compio = { version = "0.19.2", features = ["macros"] }
-glommio-ng = "0.12.0"
-monoio = "0.2.4"
-netlink-packet-audit = "0.7.0"
-netlink-packet-core = "0.9.0"
-netlink-packet-route = "0.34.0"
 smol = "2.0.2"
 
 [dev-dependencies.tokio]
@@ -55,6 +49,14 @@ version = "1.54"
 default-features = false
 # We only depend on tokio for AsyncFd
 features = ["net", "macros", "rt-multi-thread"]
+
+[target.'cfg(target_os = "linux")'.dev-dependencies]
+compio = { version = "0.19.2", features = ["macros"] }
+glommio-ng = "0.12.0"
+monoio = "0.2.4"
+netlink-packet-audit = "0.7.0"
+netlink-packet-core = "0.9.0"
+netlink-packet-route = "0.34.0"
 
 
 [[example]]

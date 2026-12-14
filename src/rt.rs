@@ -124,7 +124,7 @@ impl AsyncSocket for AsyncRtSocket {
     }
 }
 
-#[cfg(test)]
+#[cfg(all(test, target_os = "linux"))]
 mod tests {
     use libc::NETLINK_ROUTE;
 
