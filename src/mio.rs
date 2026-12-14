@@ -67,7 +67,7 @@ mod tests {
         use mio::{Events, Interest, Poll, Token};
         use std::time::Duration;
 
-        const NETLINK_ROUTE: isize = libc::NETLINK_ROUTE as isize;
+        const NETLINK_ROUTE: i32 = libc::NETLINK_ROUTE;
 
         let mut poll = Poll::new()?;
         let mut events = Events::with_capacity(128);

@@ -13,7 +13,7 @@ pub trait AsyncSocket: Sized + Unpin {
     fn socket_ref(&self) -> &Socket;
 
     /// Wrapper for [`Socket::new`]
-    fn new(protocol: isize) -> io::Result<Self>;
+    fn new(protocol: i32) -> io::Result<Self>;
 
     /// Polling wrapper for [`Socket::send`]
     fn poll_send(

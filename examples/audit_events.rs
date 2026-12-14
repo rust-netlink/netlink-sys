@@ -22,7 +22,7 @@ use netlink_packet_core::{
 
 use netlink_sys::{Socket, SocketAddr};
 
-const NETLINK_AUDIT: isize = libc::NETLINK_AUDIT as isize;
+const NETLINK_AUDIT: i32 = libc::NETLINK_AUDIT;
 
 pub const AUDIT_STATUS_ENABLED: u32 = 1;
 pub const AUDIT_STATUS_PID: u32 = 4;

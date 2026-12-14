@@ -47,7 +47,7 @@ use crate::{SocketAddr, addr::sockaddr_nl};
 /// use netlink_sys::{Socket, SocketAddr};
 ///
 /// // open a new socket for the NETLINK_ROUTE subsystem (see "man 7 rtnetlink")
-/// let socket = Socket::new(libc::NETLINK_ROUTE as isize).unwrap();
+/// let socket = Socket::new(libc::NETLINK_ROUTE).unwrap();
 /// // address of the remote peer we'll send a message to. This particular
 /// // address is for the kernel.
 /// let kernel_addr = SocketAddr::new(0, 0);
@@ -105,16 +105,7 @@ impl IntoRawFd for Socket {
 impl Socket {
     /// Open a new socket for the given netlink subsystem. `protocol` is the
     /// netlink protocol number, for example `libc::NETLINK_ROUTE`.
-    pub fn new(protocol: isize) -> Result<Self> {
-        // Reject values that do not fit in a C `int` instead of silently
-        // truncating them, which could select a different netlink protocol.
-        let c_protocol: libc::c_int = protocol.try_into().map_err(|_| {
-            Error::new(
-                ErrorKind::InvalidInput,
-                format!("netlink protocol {protocol} does not fit in a C int"),
-            )
-        })?;
-
+    pub fn new(protocol: i32) -> Result<Self> {
         // SAFETY: `socket` takes only plain integer arguments and no pointer
         // arguments, so every argument value is valid to pass; it returns a
         // new descriptor or -1.
@@ -122,7 +113,7 @@ impl Socket {
             libc::socket(
                 PF_NETLINK as _,
                 libc::SOCK_DGRAM | libc::SOCK_CLOEXEC,
-                c_protocol,
+                protocol,
             )
         };
         if res < 0 {
@@ -218,7 +209,7 @@ impl Socket {
     /// # {
     /// use netlink_sys::{Socket, SocketAddr};
     ///
-    /// let socket = Socket::new(libc::NETLINK_ROUTE as isize).unwrap();
+    /// let socket = Socket::new(libc::NETLINK_ROUTE).unwrap();
     /// let _ = socket.bind_auto().unwrap();
     /// let kernel_addr = SocketAddr::new(0, 0);
     /// socket.connect(&kernel_addr).unwrap();
@@ -746,13 +737,13 @@ mod test {
     use super::*;
 
     #[cfg(not(target_os = "freebsd"))]
-    const NETLINK_ROUTE: isize = libc::NETLINK_ROUTE as isize;
+    const NETLINK_ROUTE: i32 = libc::NETLINK_ROUTE;
     #[cfg(target_os = "freebsd")]
-    const NETLINK_ROUTE: isize = 0;
+    const NETLINK_ROUTE: i32 = 0;
     #[cfg(not(target_os = "freebsd"))]
-    const NETLINK_USERSOCK: isize = libc::NETLINK_USERSOCK as isize;
+    const NETLINK_USERSOCK: i32 = libc::NETLINK_USERSOCK;
     #[cfg(target_os = "freebsd")]
-    const NETLINK_USERSOCK: isize = 2;
+    const NETLINK_USERSOCK: i32 = 2;
 
     fn set_errno(errno: libc::c_int) {
         #[cfg(target_os = "linux")]
@@ -772,15 +763,6 @@ mod test {
     #[test]
     fn new() {
         Socket::new(NETLINK_ROUTE).unwrap();
-    }
-
-    #[cfg(target_pointer_width = "64")]
-    #[test]
-    fn new_rejects_protocol_that_does_not_fit_in_c_int() {
-        let protocol = libc::c_int::MAX as isize + 1;
-        let err = Socket::new(protocol).unwrap_err();
-        assert_eq!(err.kind(), ErrorKind::InvalidInput);
-        assert!(err.to_string().contains("does not fit in a C int"));
     }
 
     #[cfg(not(target_os = "freebsd"))]

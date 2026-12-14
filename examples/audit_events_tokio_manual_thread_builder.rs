@@ -7,7 +7,7 @@
 
 use netlink_sys::{AsyncSocket, TokioSocket};
 
-const NETLINK_AUDIT: isize = libc::NETLINK_AUDIT as isize;
+const NETLINK_AUDIT: i32 = libc::NETLINK_AUDIT;
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let rt = tokio::runtime::Builder::new_multi_thread()
