@@ -47,4 +47,5 @@ jobs:
       - name: Test against MSRV
         run: |
           MSRV=$(cargo metadata --format-version=1 --no-deps | jq -r '.packages[0].rust_version')
-          cargo +$MSRV test --all-features --all-targets
+          rustup toolchain install "$MSRV" --profile minimal
+          cargo +"$MSRV" test --all-features --all-targets
