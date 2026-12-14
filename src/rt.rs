@@ -18,6 +18,8 @@ use crate::{AsyncSocket, Socket, SocketAddr};
 /// the MSRV is raised.
 pub struct AsyncRtSocket(Async<Socket>);
 
+impl crate::sealed::Sealed for AsyncRtSocket {}
+
 impl AsRawFd for AsyncRtSocket {
     fn as_raw_fd(&self) -> RawFd {
         self.0.get_ref().as_raw_fd()
