@@ -6,7 +6,7 @@ use std::{
     task::{Context, Poll, ready},
 };
 
-use async_io::Async;
+use ::async_io::Async;
 
 use log::trace;
 
@@ -16,15 +16,15 @@ use crate::{AsyncSocket, Socket, SocketAddr};
 /// drives the `async-io` reactor can be used; `smol` and `monoio` are
 /// currently tested. The `compio` and `glommio` tests are disabled until
 /// the MSRV is raised.
-pub struct AsyncRtSocket(Async<Socket>);
+pub struct AsyncIoSocket(Async<Socket>);
 
-impl AsRawFd for AsyncRtSocket {
+impl AsRawFd for AsyncIoSocket {
     fn as_raw_fd(&self) -> RawFd {
         self.0.get_ref().as_raw_fd()
     }
 }
 
-impl AsFd for AsyncRtSocket {
+impl AsFd for AsyncIoSocket {
     fn as_fd(&self) -> BorrowedFd<'_> {
         self.0.get_ref().as_fd()
     }
@@ -33,7 +33,7 @@ impl AsFd for AsyncRtSocket {
 // async_io::Async<..>::{read,write}_with[_mut] functions try IO first,
 // and only register context if it would block.
 // replicate this in these poll functions:
-impl AsyncRtSocket {
+impl AsyncIoSocket {
     fn poll_write_with<F, R>(
         &self,
         cx: &mut Context<'_>,
@@ -71,7 +71,7 @@ impl AsyncRtSocket {
     }
 }
 
-impl AsyncSocket for AsyncRtSocket {
+impl AsyncSocket for AsyncIoSocket {
     fn socket_ref(&self) -> &Socket {
         self.0.get_ref()
     }
@@ -129,7 +129,7 @@ impl AsyncSocket for AsyncRtSocket {
 mod tests {
     use libc::NETLINK_ROUTE;
 
-    use crate::{AsyncRtSocket, AsyncSocket, AsyncSocketExt, SocketAddr};
+    use crate::{AsyncIoSocket, AsyncSocket, AsyncSocketExt, SocketAddr};
     use netlink_packet_core::{
         NLM_F_DUMP, NLM_F_REQUEST, NetlinkHeader, NetlinkMessage,
         NetlinkPayload,
@@ -137,13 +137,13 @@ mod tests {
     use netlink_packet_route::{RouteNetlinkMessage, link::LinkMessage};
 
     async fn dump_links() -> Option<LinkMessage> {
-        let socket = AsyncRtSocket::new(NETLINK_ROUTE)
-            .expect("failed to create AsyncRtSocket");
+        let socket = AsyncIoSocket::new(NETLINK_ROUTE)
+            .expect("failed to create AsyncIoSocket");
 
         let local_addr = socket
             .socket_ref()
             .bind_auto()
-            .expect("failed to bind AsyncRtSocket");
+            .expect("failed to bind AsyncIoSocket");
 
         assert_ne!(local_addr.port_number(), 0);
 
@@ -224,7 +224,7 @@ mod tests {
     #[test]
     fn from_socket_wraps_existing_socket() {
         let socket = crate::Socket::new(NETLINK_ROUTE).unwrap();
-        AsyncRtSocket::from_socket(socket).unwrap();
+        AsyncIoSocket::from_socket(socket).unwrap();
     }
 
     #[test]

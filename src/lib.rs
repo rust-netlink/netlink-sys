@@ -6,7 +6,7 @@
 //! netlink, along with optional async integrations:
 //!
 //! - `TokioSocket` behind the `tokio_socket` feature.
-//! - `AsyncRtSocket` behind the `rt_socket` feature.
+//! - `AsyncIoSocket` behind the `async_io_socket` feature.
 //! - [`mio::event::Source`](https://docs.rs/mio/latest/mio/event/trait.Source.html)
 //!   support for [`Socket`] behind the `mio_socket` feature.
 //!
@@ -33,10 +33,10 @@ mod tokio;
 #[cfg(feature = "tokio_socket")]
 pub use self::tokio::TokioSocket;
 
-#[cfg(feature = "rt_socket")]
-mod rt;
-#[cfg(feature = "rt_socket")]
-pub use self::rt::AsyncRtSocket;
+#[cfg(feature = "async_io_socket")]
+mod async_io;
+#[cfg(feature = "async_io_socket")]
+pub use self::async_io::AsyncIoSocket;
 
 #[cfg(feature = "mio_socket")]
 mod mio;

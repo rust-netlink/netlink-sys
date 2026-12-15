@@ -4,7 +4,7 @@
 //
 // ```
 // cd netlink-sys
-// cargo build --example audit_events_smol --features rt_socket
+// cargo build --example audit_events_smol --features async_io_socket
 // ```
 //
 // Run *as root*:
@@ -13,10 +13,10 @@
 // ../target/debug/examples/audit_events_smol
 // ```
 //
-// This example uses `AsyncRtSocket` (backed by `async-io`) with the
+// This example uses `AsyncIoSocket` (backed by `async-io`) with the
 // smol runtime. Any runtime that drives the `async-io` reactor can be
 // used; `smol` and `monoio` are currently tested. The `compio` and
-// `glommio` tests are disabled until the MSRV is raised. See `src/rt.rs`
+// `glommio` tests are disabled until the MSRV is raised. See `src/async_io.rs`
 // for details.
 
 use std::process;
@@ -26,7 +26,7 @@ use netlink_packet_core::{
     NLM_F_ACK, NLM_F_REQUEST, NetlinkBuffer, NetlinkMessage,
 };
 
-use netlink_sys::{AsyncRtSocket, AsyncSocket, AsyncSocketExt, SocketAddr};
+use netlink_sys::{AsyncIoSocket, AsyncSocket, AsyncSocketExt, SocketAddr};
 
 const NETLINK_AUDIT: i32 = libc::NETLINK_AUDIT;
 const AUDIT_STATUS_ENABLED: u32 = 1;
@@ -35,7 +35,7 @@ const AUDIT_STATUS_PID: u32 = 4;
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     smol::block_on(async {
         let kernel_unicast: SocketAddr = SocketAddr::new(0, 0);
-        let socket = AsyncRtSocket::new(NETLINK_AUDIT)?;
+        let socket = AsyncIoSocket::new(NETLINK_AUDIT)?;
 
         let mut status = StatusMessage::new();
         status.enabled = 1;

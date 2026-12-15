@@ -175,7 +175,7 @@ impl Socket {
         Ok(addr)
     }
 
-    // when building with --features rt_socket we don't need this
+    // when building with --features async_io_socket we don't need this
     #[allow(dead_code)]
     /// Make this socket non-blocking
     pub fn set_nonblocking(&self, nonblocking: bool) -> Result<()> {

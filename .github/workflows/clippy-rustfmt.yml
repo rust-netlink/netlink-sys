@@ -33,7 +33,7 @@ jobs:
           - default
           - mio_socket
           - tokio_socket
-          - rt_socket
+          - async_io_socket
 
     steps:
       - uses: actions/checkout@v7
