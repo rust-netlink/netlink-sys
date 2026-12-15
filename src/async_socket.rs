@@ -8,7 +8,7 @@ use std::{
 use crate::{Socket, SocketAddr};
 
 /// Trait to support different async backends.
-pub trait AsyncSocket: Sized {
+pub trait AsyncSocket: Sized + Unpin {
     /// Access underlying [`Socket`]
     fn socket_ref(&self) -> &Socket;
 
