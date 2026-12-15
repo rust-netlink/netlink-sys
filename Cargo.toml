@@ -39,7 +39,7 @@ version = "2"
 default = []
 mio_socket = ["dep:mio"]
 tokio_socket = ["dep:tokio", "dep:log"]
-rt_socket = ["dep:async-io", "dep:log"]
+async_io_socket = ["dep:async-io", "dep:log"]
 
 [dev-dependencies]
 smol = "2.0.2"
@@ -74,4 +74,4 @@ required-features = ["tokio_socket"]
 
 [[example]]
 name = "audit_events_smol"
-required-features = ["rt_socket"]
+required-features = ["async_io_socket"]
