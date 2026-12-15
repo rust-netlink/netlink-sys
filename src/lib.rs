@@ -16,11 +16,6 @@
 
 #![deny(missing_docs)]
 
-mod sealed {
-    /// Prevent implementations of `AsyncSocket` outside this crate.
-    pub trait Sealed {}
-}
-
 mod socket;
 pub use self::socket::Socket;
 
