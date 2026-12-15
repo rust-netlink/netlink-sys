@@ -16,22 +16,30 @@
 // This example uses `AsyncIoSocket` (backed by `async-io`) with the
 // smol runtime. Any runtime that drives the `async-io` reactor can be
 // used; `smol` and `monoio` are currently tested. The `compio` and
-// `glommio` tests are disabled until the MSRV is raised. See `src/async_io.rs`
-// for details.
+// `glommio` tests are disabled until the MSRV is raised. See
+// `src/async_io.rs` for details.
 
+#[cfg(target_os = "linux")]
 use std::process;
 
+#[cfg(target_os = "linux")]
 use netlink_packet_audit::{AuditMessage, StatusMessage};
+#[cfg(target_os = "linux")]
 use netlink_packet_core::{
     NLM_F_ACK, NLM_F_REQUEST, NetlinkBuffer, NetlinkMessage,
 };
 
+#[cfg(target_os = "linux")]
 use netlink_sys::{AsyncIoSocket, AsyncSocket, AsyncSocketExt, SocketAddr};
 
+#[cfg(target_os = "linux")]
 const NETLINK_AUDIT: i32 = libc::NETLINK_AUDIT;
+#[cfg(target_os = "linux")]
 const AUDIT_STATUS_ENABLED: u32 = 1;
+#[cfg(target_os = "linux")]
 const AUDIT_STATUS_PID: u32 = 4;
 
+#[cfg(target_os = "linux")]
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     smol::block_on(async {
         let kernel_unicast: SocketAddr = SocketAddr::new(0, 0);
@@ -72,4 +80,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             println!("<<< {:?}", parsed);
         }
     })
+}
+
+#[cfg(not(target_os = "linux"))]
+fn main() {
+    eprintln!("This example requires Linux netlink audit support");
 }

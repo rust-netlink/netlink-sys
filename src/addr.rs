@@ -72,7 +72,9 @@ const _: () = {
 /// use std::process;
 /// use netlink_sys::{SocketAddr, Socket};
 ///
-/// let socket = Socket::new(libc::NETLINK_ROUTE).unwrap();
+/// // `NETLINK_ROUTE` is protocol 0 on both Linux and FreeBSD.
+/// const NETLINK_ROUTE: i32 = 0;
+/// let socket = Socket::new(NETLINK_ROUTE).unwrap();
 /// // The first parameter is the port number. By setting it to 0 we ask the kernel to pick a port for us
 /// let addr = SocketAddr::new(0, 0);
 /// socket.bind(&addr).unwrap();
@@ -81,7 +83,7 @@ const _: () = {
 /// // the socket port number should be equal to the process ID, but there is no guarantee
 /// println!("socket port number = {}, process ID = {}", addr.port_number(), process::id());
 ///
-/// let socket2 = Socket::new(libc::NETLINK_ROUTE).unwrap();
+/// let socket2 = Socket::new(NETLINK_ROUTE).unwrap();
 /// let addr2 = SocketAddr::new(0, 0);
 /// socket2.bind(&addr2).unwrap();
 /// let addr2 = socket2.local_addr().unwrap();
@@ -96,7 +98,9 @@ const _: () = {
 /// ```rust
 /// use netlink_sys::{Socket, SocketAddr};
 ///
-/// let socket = Socket::new(libc::NETLINK_ROUTE).unwrap();
+/// // `NETLINK_ROUTE` is protocol 0 on both Linux and FreeBSD.
+/// const NETLINK_ROUTE: i32 = 0;
+/// let socket = Socket::new(NETLINK_ROUTE).unwrap();
 /// let addr = socket.bind_auto().unwrap();
 /// println!("socket port number = {}", addr.port_number());
 /// ```
@@ -109,7 +113,9 @@ const _: () = {
 /// ```rust
 /// use netlink_sys::{Socket, SocketAddr};
 ///
-/// let socket = Socket::new(libc::NETLINK_ROUTE).unwrap();
+/// // `NETLINK_ROUTE` is protocol 0 on both Linux and FreeBSD.
+/// const NETLINK_ROUTE: i32 = 0;
+/// let socket = Socket::new(NETLINK_ROUTE).unwrap();
 /// // set the socket port number to 2
 /// let addr = SocketAddr::new(2, 0);
 /// socket.bind(&addr).unwrap();
@@ -118,7 +124,7 @@ const _: () = {
 /// assert_eq!(2, addr.port_number());
 ///
 /// // Creating a second socket with the same port number fails
-/// let socket2 = Socket::new(libc::NETLINK_ROUTE).unwrap();
+/// let socket2 = Socket::new(NETLINK_ROUTE).unwrap();
 /// let addr2 = SocketAddr::new(2, 0);
 /// socket2.bind(&addr2).unwrap_err();
 /// ```

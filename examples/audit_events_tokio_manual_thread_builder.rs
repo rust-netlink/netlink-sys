@@ -7,7 +7,10 @@
 
 use netlink_sys::{AsyncSocket, TokioSocket};
 
-const NETLINK_AUDIT: i32 = libc::NETLINK_AUDIT;
+#[cfg(not(target_os = "freebsd"))]
+const NETLINK_ROUTE: i32 = libc::NETLINK_ROUTE;
+#[cfg(target_os = "freebsd")]
+const NETLINK_ROUTE: i32 = 0;
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let rt = tokio::runtime::Builder::new_multi_thread()
@@ -15,7 +18,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         .build()?;
 
     let future = async {
-        TokioSocket::new(NETLINK_AUDIT)?;
+        TokioSocket::new(NETLINK_ROUTE)?;
         Ok::<_, std::io::Error>(())
     };
     rt.handle().block_on(future)?;

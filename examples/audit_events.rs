@@ -13,20 +13,28 @@
 // ../target/debug/examples/audit_events
 // ```
 
+#[cfg(target_os = "linux")]
 use std::process;
 
+#[cfg(target_os = "linux")]
 use netlink_packet_audit::{AuditMessage, StatusMessage};
+#[cfg(target_os = "linux")]
 use netlink_packet_core::{
     NLM_F_ACK, NLM_F_REQUEST, NetlinkBuffer, NetlinkMessage,
 };
 
+#[cfg(target_os = "linux")]
 use netlink_sys::{Socket, SocketAddr};
 
+#[cfg(target_os = "linux")]
 const NETLINK_AUDIT: i32 = libc::NETLINK_AUDIT;
 
+#[cfg(target_os = "linux")]
 pub const AUDIT_STATUS_ENABLED: u32 = 1;
+#[cfg(target_os = "linux")]
 pub const AUDIT_STATUS_PID: u32 = 4;
 
+#[cfg(target_os = "linux")]
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let kernel_unicast: SocketAddr = SocketAddr::new(0, 0);
     let socket = Socket::new(NETLINK_AUDIT)?;
@@ -60,4 +68,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         let parsed = NetlinkMessage::<AuditMessage>::deserialize(&buf[0..n])?;
         println!("<<< {parsed:?}");
     }
+}
+
+#[cfg(not(target_os = "linux"))]
+fn main() {
+    eprintln!("This example requires Linux netlink audit support");
 }
