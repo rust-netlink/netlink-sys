@@ -1,4 +1,35 @@
 # Changelog
+## [1.0.0-rc3] - 2026-12-15
+### Breaking changes
+ - API break: rename `SmolSocket` to `AsyncIoSocket` and the `smol_socket`
+   feature to `async_io_socket`. `AsyncIoSocket` works with any `async-io`
+   runtime; `smol` and `monoio` are tested. (667a559, 12484be, 3fc501a)
+ - API break: use `i32` for netlink protocol numbers in `Socket::new()` and
+   `AsyncSocket::new()`. (e70a6f8)
+ - API break: replace `Socket::get_address()` with `Socket::local_addr()`.
+   (f0d8d73)
+ - API break: rename `Socket::set_netlink_get_strict_chk()` to
+   `Socket::set_netlink_strict_chk()`. (89ee32e)
+ - API break: add required `AsyncSocket::from_socket()` and make
+   `AsyncSocket::new()` a provided method. (d51b532)
+ - API break: make the `async_socket_ext` module private and return opaque
+   futures from `AsyncSocketExt`. (440050f)
+ - API break: hide implicit optional dependency features `mio`, `tokio` and
+   `async-io` using `dep:` feature syntax. (d8407ad)
+
+### New features
+ - Add `AsyncSocket::from_socket()` to wrap an existing `Socket` and register
+   it with an async backend. (d51b532)
+ - Add safe `OwnedFd` conversions for `Socket`. (956d2bf)
+ - Enable `Socket::connect()` on FreeBSD. (2c907bb)
+
+### Bug fixes
+ - socket: use `i32` instead of `libc::c_int` for socket flags. (ea04ad4)
+ - async: allow independent lifetimes for the buffer and destination address
+   in `AsyncSocketExt::send_to()`. (9a9c5a8)
+ - examples: replace discontinued `async-std` with `smol`. (7207e6f)
+ - fix: make examples and doctests work on FreeBSD. (80b1952)
+
 ## [1.0.0-rc2] - 2026-11-15
 ### Breaking changes
  - Simplify `Socket` ownership with `OwnedFd`. (05a5afd)
