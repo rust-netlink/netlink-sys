@@ -46,8 +46,10 @@ use crate::{SocketAddr, addr::sockaddr_nl};
 /// # {
 /// use netlink_sys::{Socket, SocketAddr};
 ///
+/// // `NETLINK_ROUTE` is protocol 0 on both Linux and FreeBSD.
+/// const NETLINK_ROUTE: i32 = 0;
 /// // open a new socket for the NETLINK_ROUTE subsystem (see "man 7 rtnetlink")
-/// let socket = Socket::new(libc::NETLINK_ROUTE).unwrap();
+/// let socket = Socket::new(NETLINK_ROUTE).unwrap();
 /// // address of the remote peer we'll send a message to. This particular
 /// // address is for the kernel.
 /// let kernel_addr = SocketAddr::new(0, 0);
@@ -66,13 +68,27 @@ use crate::{SocketAddr, addr::sockaddr_nl};
 ///     let (n_received, sender_addr) = socket.recv_from(&mut buf, 0).unwrap();
 ///     assert_eq!(sender_addr, kernel_addr);
 ///     println!("received datagram {:?}", &buf[..n_received]);
-///     if buf[4] == 2 && buf[5] == 0 {
-///         println!("the kernel responded with an error");
-///         return;
-///     }
-///     if buf[4] == 3 && buf[5] == 0 {
-///         println!("end of dump");
-///         return;
+///     // a datagram may contain several netlink messages
+///     let mut offset = 0;
+///     while offset + 16 <= n_received {
+///         let len = u32::from_ne_bytes(
+///             buf[offset..offset + 4].try_into().unwrap(),
+///         ) as usize;
+///         let msg_type = u16::from_ne_bytes(
+///             buf[offset + 4..offset + 6].try_into().unwrap(),
+///         );
+///         if msg_type == 2 {
+///             println!("the kernel responded with an error");
+///             return;
+///         }
+///         if msg_type == 3 {
+///             println!("end of dump");
+///             return;
+///         }
+///         if len < 16 || offset + len > n_received {
+///             break;
+///         }
+///         offset += len;
 ///     }
 /// }
 /// # }
@@ -116,7 +132,8 @@ impl IntoRawFd for Socket {
 
 impl Socket {
     /// Open a new socket for the given netlink subsystem. `protocol` is the
-    /// netlink protocol number, for example `libc::NETLINK_ROUTE`.
+    /// netlink protocol number, for example `libc::NETLINK_ROUTE` on Linux
+    /// or `0` on FreeBSD.
     pub fn new(protocol: i32) -> Result<Self> {
         // SAFETY: `socket` takes only plain integer arguments and no pointer
         // arguments, so every argument value is valid to pass; it returns a
@@ -220,7 +237,9 @@ impl Socket {
     /// # {
     /// use netlink_sys::{Socket, SocketAddr};
     ///
-    /// let socket = Socket::new(libc::NETLINK_ROUTE).unwrap();
+    /// // `NETLINK_ROUTE` is protocol 0 on both Linux and FreeBSD.
+    /// const NETLINK_ROUTE: i32 = 0;
+    /// let socket = Socket::new(NETLINK_ROUTE).unwrap();
     /// let _ = socket.bind_auto().unwrap();
     /// let kernel_addr = SocketAddr::new(0, 0);
     /// socket.connect(&kernel_addr).unwrap();
@@ -236,13 +255,27 @@ impl Socket {
     /// loop {
     ///     let n_received = socket.recv(&mut buf, 0).unwrap();
     ///     println!("received {:?}", &buf[..n_received]);
-    ///     if buf[4] == 2 && buf[5] == 0 {
-    ///         println!("the kernel responded with an error");
-    ///         return;
-    ///     }
-    ///     if buf[4] == 3 && buf[5] == 0 {
-    ///         println!("end of dump");
-    ///         return;
+    ///     // a datagram may contain several netlink messages
+    ///     let mut offset = 0;
+    ///     while offset + 16 <= n_received {
+    ///         let len = u32::from_ne_bytes(
+    ///             buf[offset..offset + 4].try_into().unwrap(),
+    ///         ) as usize;
+    ///         let msg_type = u16::from_ne_bytes(
+    ///             buf[offset + 4..offset + 6].try_into().unwrap(),
+    ///         );
+    ///         if msg_type == 2 {
+    ///             println!("the kernel responded with an error");
+    ///             return;
+    ///         }
+    ///         if msg_type == 3 {
+    ///             println!("end of dump");
+    ///             return;
+    ///         }
+    ///         if len < 16 || offset + len > n_received {
+    ///             break;
+    ///         }
+    ///         offset += len;
     ///     }
     /// }
     /// # }

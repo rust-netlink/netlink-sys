@@ -11,8 +11,8 @@
 //!   support for [`Socket`] behind the `mio_socket` feature.
 //!
 //! Netlink protocol numbers are not re-exported by this crate. Pass the
-//! appropriate number (for example `libc::NETLINK_ROUTE`) to
-//! [`Socket::new`](crate::Socket::new).
+//! appropriate number (for example `libc::NETLINK_ROUTE` on Linux, or `0`
+//! on FreeBSD) to [`Socket::new`](crate::Socket::new).
 
 #![deny(missing_docs)]
 
